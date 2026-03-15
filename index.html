@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Интерактивный тренажёр — Вторичные половые признаки</title>
+  <style>
+    :root{
+      --bg1:#f4f8ff;
+      --bg2:#eef8f2;
+      --card:#ffffff;
+      --ink:#1f2d3d;
+      --muted:#607089;
+      --accent:#4a7cff;
+      --accent2:#19a974;
+      --accent3:#ffb703;
+      --danger:#d64545;
+      --shadow:0 14px 40px rgba(28,45,82,.12);
+      --radius:24px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color:var(--ink);
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      min-height:100vh;
+    }
+    .wrap{max-width:1150px;margin:0 auto;padding:20px}
+    .hero{
+      background:linear-gradient(135deg,#ffffff,#f8fbff);
+      border-radius:30px;
+      box-shadow:var(--shadow);
+      padding:24px;
+      display:grid;
+      grid-template-columns:1.25fr .75fr;
+      gap:18px;
+      align-items:stretch;
+      overflow:hidden;
+    }
+    .title{font-size:clamp(28px,4vw,44px);font-weight:900;line-height:1.08;margin:0 0 12px}
+    .subtitle{font-size:17px;line-height:1.55;color:var(--muted);margin:0 0 14px}
+    .chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+    .chip{padding:10px 14px;border-radius:999px;background:#eef4ff;color:#3657b8;font-weight:700;font-size:14px}
+    .panel{
+      background:linear-gradient(160deg,#4a7cff,#6cc5ff);
+      color:#fff;border-radius:26px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;
+    }
+    .timerBig{font-size:48px;font-weight:900;letter-spacing:1px;margin:10px 0 4px}
+    .timerLabel{opacity:.9;font-size:14px}
+    .small{font-size:13px;line-height:1.5;opacity:.94}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+    .card{background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:22px}
+    h2{margin:0 0 14px;font-size:24px}
+    h3{margin:0 0 10px;font-size:19px}
+    p{line-height:1.6}
+    .quote{padding:18px;border-radius:20px;background:linear-gradient(135deg,#fff8e7,#fffef8);border:1px solid #ffe8ab;font-weight:700}
+    .theoryBox{display:grid;gap:12px}
+    details{background:#f7fbff;border:1px solid #e1ecff;border-radius:18px;padding:14px 16px}
+    summary{cursor:pointer;font-weight:800;font-size:16px}
+    details p, details ul{margin:10px 0 0;color:#495b74}
+    ul{padding-left:18px}
+    .startBox{display:grid;gap:14px}
+    label{font-weight:800;font-size:14px;margin-bottom:6px;display:block}
+    input[type="text"], textarea, select{
+      width:100%;padding:14px 16px;border-radius:16px;border:1px solid #d9e6ff;outline:none;font-size:15px;font-family:inherit;background:#fcfeff;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus{border-color:#7aa0ff;box-shadow:0 0 0 4px rgba(74,124,255,.12)}
+    .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .level{
+      border:2px solid #e2ebff;border-radius:20px;padding:14px;cursor:pointer;background:#fbfdff;transition:.2s;
+    }
+    .level.active{border-color:var(--accent);background:#eef4ff;transform:translateY(-1px)}
+    .level strong{display:block;font-size:18px}
+    .level span{color:var(--muted);font-size:14px;line-height:1.45}
+    .actions{display:flex;gap:12px;flex-wrap:wrap}
+    button{
+      border:none;border-radius:16px;padding:14px 18px;font-weight:800;font-size:15px;cursor:pointer;
+    }
+    .primary{background:var(--accent);color:#fff}
+    .secondary{background:#ebf1ff;color:#3457b7}
+    .success{background:var(--accent2);color:#fff}
+    .danger{background:#ffe7e7;color:#b34242}
+    .muted{background:#f0f5fb;color:#566a86}
+    .hidden{display:none !important}
+    .trainer{margin-top:18px}
+    .topbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .statbar{display:flex;gap:12px;flex-wrap:wrap}
+    .stat{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:12px 14px;font-weight:800}
+    .badge{display:inline-flex;align-items:center;gap:8px;background:#eef4ff;color:#3557b7;border-radius:999px;padding:8px 12px;font-weight:800}
+    .tasks{display:grid;gap:16px}
+    .task{background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:20px;border:1px solid #edf3ff}
+    .taskTitle{display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:8px}
+    .taskTitle h4{margin:0;font-size:20px}
+    .pts{background:#fff4d4;color:#9b6900;border-radius:999px;padding:7px 11px;font-size:13px;font-weight:900;white-space:nowrap}
+    .scenario{background:#f8fbff;border-left:5px solid #90b3ff;padding:14px 16px;border-radius:16px;color:#4b5b73;margin:10px 0 14px}
+    .optionGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
+    .option{
+      background:#f8fbff;border:1.5px solid #dbe8ff;border-radius:16px;padding:13px 14px;cursor:pointer;font-weight:700;color:#425777;text-align:left;transition:.15s;
+    }
+    .option.selected{background:#eef4ff;border-color:#6d96ff;color:#2247af}
+    .pairArea{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+    .pillBank,.dropBank{display:grid;gap:10px}
+    .pill, .dropRow{padding:12px 14px;border-radius:16px;background:#f8fbff;border:1.5px dashed #cfe0ff;font-weight:700}
+    .dropRow select{margin-top:8px}
+    textarea{min-height:110px;resize:vertical}
+    .result{margin-top:18px;background:#ffffff;border-radius:28px;box-shadow:var(--shadow);padding:22px}
+    .scoreCircle{
+      width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:900;color:#fff;
+      background:conic-gradient(#19a974 0 var(--deg), #e9eef7 var(--deg) 360deg);
+      position:relative;
+    }
+    .scoreCircle::after{content:"";position:absolute;inset:12px;background:#fff;border-radius:50%;z-index:0}
+    .scoreCircle span{position:relative;z-index:1;color:#1f2d3d;font-size:30px}
+    .resultGrid{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+    .feedback{display:grid;gap:8px;color:#495b74}
+    .progressWrap{height:12px;background:#ecf1f8;border-radius:999px;overflow:hidden}
+    .progress{height:100%;width:0;background:linear-gradient(90deg,#4a7cff,#19a974);transition:.3s}
+    .footerNote{margin-top:12px;color:#667790;font-size:14px}
+    .good{color:#15915f;font-weight:800}
+    .warn{color:#c97700;font-weight:800}
+    .bad{color:#cf4343;font-weight:800}
+    @media (max-width: 900px){
+      .hero, .grid, .pairArea, .resultGrid{grid-template-columns:1fr}
+      .levels{grid-template-columns:1fr}
+      .timerBig{font-size:38px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <h1 class="title">Интерактивный тренажёр<br>«Вторичные половые признаки»</h1>
+        <p class="subtitle">Тема: вторичные половые признаки, половое созревание юношей и девушек, биологическая и социальная зрелость. Внутри есть краткая теория, выбор уровня, таймер на 10 минут и ситуационные задания на <b>10 баллов</b>.</p>
+        <div class="chips">
+          <div class="chip">Теория + практика</div>
+          <div class="chip">Разноуровневые задания</div>
+          <div class="chip">Сложные ситуации</div>
+          <div class="chip">Работает на телефоне и ПК</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div>
+          <div class="timerLabel">Время выполнения</div>
+          <div class="timerBig" id="topTimer">10:00</div>
+          <div class="small">Таймер стартует после ввода ФИО и выбора уровня. После завершения нажмите кнопку <b>«Проверить»</b>.</div>
+        </div>
+        <div class="quote">«Еңбек - қуаныш, жалқаулық - айырылмас азап.»<br>«Труд - радость, лень - неизгладимая боль.»<br><span style="font-size:13px;opacity:.75">Абай</span></div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Краткая теория</h2>
+        <div class="theoryBox">
+          <details open>
+            <summary>1. Что такое половое созревание?</summary>
+            <p><b>Половое созревание</b> — это период взросления организма, когда у подростка происходят физические, физиологические и частично психологические изменения. Организм постепенно переходит от детского состояния к взрослому.</p>
+          </details>
+          <details>
+            <summary>2. Что такое вторичные половые признаки?</summary>
+            <p><b>Вторичные половые признаки</b> — это внешние признаки, которые появляются в подростковом возрасте и отличают взрослого мужчину от взрослой женщины, но не относятся напрямую к половым органам.</p>
+            <ul>
+              <li><b>У юношей:</b> изменение голоса, рост волос на лице, развитие мускулатуры, расширение плеч.</li>
+              <li><b>У девушек:</b> развитие молочных желёз, изменение пропорций тела, расширение таза, более округлые формы тела.</li>
+            </ul>
+          </details>
+          <details>
+            <summary>3. Биологическая и социальная зрелость</summary>
+            <p><b>Биологическая зрелость</b> — физиологическое взросление тела. <b>Социальная зрелость</b> — готовность отвечать за свои поступки, принимать решения, уважать других и соблюдать нормы поведения.</p>
+          </details>
+          <details>
+            <summary>4. Главное, что важно помнить</summary>
+            <ul>
+              <li>Подростки взрослеют в разном темпе — это норма.</li>
+              <li>Нельзя высмеивать изменения внешности других людей.</li>
+              <li>Внешнее взросление ещё не означает полную социальную зрелость.</li>
+            </ul>
+          </details>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Старт тренажёра</h2>
+        <div class="startBox">
+          <div>
+            <label for="fio">ФИО ученика</label>
+            <input type="text" id="fio" placeholder="Введите фамилию, имя и отчество" />
+          </div>
+          <div>
+            <label>Выберите уровень</label>
+            <div class="levels" id="levels">
+              <div class="level" data-level="A">
+                <strong>Уровень A</strong>
+                <span>Анализ простых ситуаций, различение признаков и понятий.</span>
+              </div>
+              <div class="level" data-level="B">
+                <strong>Уровень B</strong>
+                <span>Смешанные задания с объяснением причин и сопоставлением.</span>
+              </div>
+              <div class="level" data-level="C">
+                <strong>Уровень C</strong>
+                <span>Сложные жизненные кейсы, выводы и аргументация.</span>
+              </div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="primary" id="startBtn">Начать тренажёр</button>
+            <button class="secondary" id="demoBtn">Показать задания</button>
+          </div>
+          <div class="footerNote">Каждый уровень оценивается в <b>10 баллов</b>. Ученик сам выбирает уровень сложности.</div>
+        </div>
+      </section>
+    </div>
+
+    <section class="trainer hidden" id="trainer">
+      <div class="topbar">
+        <div class="statbar">
+          <div class="stat">👤 <span id="showName">—</span></div>
+          <div class="stat">🎯 Уровень: <span id="showLevel">—</span></div>
+          <div class="stat">⏱️ Осталось: <span id="runTimer">10:00</span></div>
+        </div>
+        <div class="actions">
+          <button class="success" id="checkBtn">Проверить</button>
+          <button class="muted" id="resetBtn">Сбросить</button>
+          <button class="secondary" id="printBtn">Печать / PDF</button>
+        </div>
+      </div>
+      <div class="progressWrap"><div class="progress" id="progress"></div></div>
+      <div class="tasks" id="tasks"></div>
+      <div class="result hidden" id="result">
+        <div class="resultGrid">
+          <div class="scoreCircle" id="scoreCircle" style="--deg:0deg"><span id="scoreValue">0/10</span></div>
+          <div class="feedback" id="feedback"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+const levelData = {
+  A: {
+    title:'Уровень A',
+    tasks:[
+      {
+        id:'a1', type:'single', points:2,
+        title:'Ситуация 1. Что относится к вторичным половым признакам?',
+        scenario:'На уроке обсуждали изменения подросткового возраста. Ермек сказал: «У меня стал ниже голос и шире плечи». Алия добавила: «У меня изменились пропорции тела». Какой вывод вернее всего?',
+        options:[
+          'Все перечисленные изменения относятся к вторичным половым признакам.',
+          'Это признаки только социальной зрелости.',
+          'Это временные изменения, не связанные со взрослением.',
+          'Это изменения, которые бывают только у взрослых людей после 25 лет.'
+        ],
+        answer:0,
+        explain:'Вторичные половые признаки — это внешние признаки, появляющиеся в подростковом возрасте.'
+      },
+      {
+        id:'a2', type:'match', points:2,
+        title:'Ситуация 2. Соотнесите понятия и объяснения',
+        pairs:[
+          ['Половое созревание',['Готовность отвечать за поступки','Период взросления организма','Внешние признаки подросткового возраста'],'Период взросления организма'],
+          ['Биологическая зрелость',['Физиологическое взросление тела','Период взросления организма','Умение соблюдать правила'],'Физиологическое взросление тела']
+        ],
+        explain:'Половое созревание — это период взросления организма, а биологическая зрелость связана с физиологическим взрослением тела.'
+      },
+      {
+        id:'a3', type:'multiText', points:2,
+        title:'Ситуация 3. Распределите признаки',
+        scenario:'Запишите в первое поле два признака, чаще характерных для юношей, а во второе — два признака, чаще характерных для девушек.',
+        prompts:[
+          {label:'Юноши', answerKeywords:['голос','волос','плеч','мускул']},
+          {label:'Девушки', answerKeywords:['молоч','таз','округ','фигура']}
+        ],
+        explain:'Важно различать типичные вторичные половые признаки юношей и девушек.'
+      },
+      {
+        id:'a4', type:'single', points:2,
+        title:'Ситуация 4. Биологическая или социальная зрелость?',
+        scenario:'Дамир стал выше ростом, у него изменился голос. Но он часто не отвечает за свои слова и не умеет договариваться с одноклассниками. Что можно сказать точнее всего?',
+        options:[
+          'У Дамира проявляется только социальная зрелость.',
+          'У Дамира есть признаки биологической зрелости, но социальная зрелость ещё формируется.',
+          'Он уже полностью взрослый во всех отношениях.',
+          'Изменение голоса не связано со взрослением.'
+        ],
+        answer:1,
+        explain:'Физические изменения говорят о биологической зрелости, а ответственность и поведение — о социальной.'
+      },
+      {
+        id:'a5', type:'textarea', points:2,
+        title:'Ситуация 5. Короткий вывод',
+        scenario:'Напишите 2–3 предложения: почему нельзя смеяться над изменениями внешности подростков?',
+        minKeywords:['норма','уваж','взрослен','индивид','по-разному'],
+        explain:'Правильный ответ должен содержать мысль о естественности взросления и уважении к другим.'
+      }
+    ]
+  },
+  B: {
+    title:'Уровень B',
+    tasks:[
+      {
+        id:'b1', type:'single', points:2,
+        title:'Кейс 1. Определите неверное суждение',
+        scenario:'В группе обсуждали подростковый возраст. Выберите неверное суждение.',
+        options:[
+          'Подростки взрослеют в разном темпе, и это может быть вариантом нормы.',
+          'Вторичные половые признаки появляются в подростковом возрасте.',
+          'Социальная зрелость означает только изменение роста и голоса.',
+          'Биологическая зрелость связана с физиологическими изменениями тела.'
+        ],
+        answer:2,
+        explain:'Социальная зрелость связана с ответственностью и поведением, а не с ростом и голосом.'
+      },
+      {
+        id:'b2', type:'match', points:2,
+        title:'Кейс 2. Соотнесите ситуацию и понятие',
+        pairs:[
+          ['Подросток стал выше, изменился голос',['Биологическая зрелость','Социальная зрелость','Не связано с взрослением'],'Биологическая зрелость'],
+          ['Подросток умеет отвечать за свои поступки',['Период взросления организма','Социальная зрелость','Вторичные половые признаки'],'Социальная зрелость']
+        ],
+        explain:'Первое описание говорит о физиологических изменениях, второе — о поведении и ответственности.'
+      },
+      {
+        id:'b3', type:'textarea', points:2,
+        title:'Кейс 3. Объясните ситуацию',
+        scenario:'Аружан переживает, что изменения её внешности не совпадают по времени с изменениями у подруг. Напишите краткий ответ-поддержку (2–4 предложения).',
+        minKeywords:['норма','по-разному','индивиду','взрослен','спокой'],
+        explain:'В ответе важно показать, что подростки взрослеют индивидуально и это нормально.'
+      },
+      {
+        id:'b4', type:'multiText', points:2,
+        title:'Кейс 4. Разделите по двум колонкам',
+        scenario:'В первое поле запишите два признака биологической зрелости, во второе — два признака социальной зрелости.',
+        prompts:[
+          {label:'Биологическая зрелость', answerKeywords:['голос','рост','фигура','мускул','таз','молоч']},
+          {label:'Социальная зрелость', answerKeywords:['ответ','уваж','решен','контрол','поступ','норм']}
+        ],
+        explain:'Биологическая зрелость связана с телом, социальная — с поведением и ответственностью.'
+      },
+      {
+        id:'b5', type:'textarea', points:2,
+        title:'Кейс 5. Сделайте вывод',
+        scenario:'Объясните в 2–4 предложениях: почему выражение «выглядит взрослым» ещё не означает «социально зрелый»?',
+        minKeywords:['ответ','поступ','решен','социаль','не только','повед'],
+        explain:'Нужен вывод о том, что внешность и поведение — не одно и то же.'
+      }
+    ]
+  },
+  C: {
+    title:'Уровень C',
+    tasks:[
+      {
+        id:'c1', type:'single', points:2,
+        title:'Кейс 1. Самый точный вывод',
+        scenario:'Руслан говорит: «Если у человека появились признаки взросления, значит он уже во всём взрослый». Какой вывод самый точный?',
+        options:[
+          'Да, биологическая зрелость всегда означает полную социальную зрелость.',
+          'Нет, признаки взросления говорят о биологической зрелости, но социальная зрелость формируется через ответственность и поведение.',
+          'Нет, половое созревание вообще не влияет на взросление.',
+          'Да, потому что внешность всегда показывает уровень зрелости.'
+        ],
+        answer:1,
+        explain:'Внешние физиологические признаки и социальная зрелость — это разные стороны взросления.'
+      },
+      {
+        id:'c2', type:'textarea', points:2,
+        title:'Кейс 2. Разбор конфликта',
+        scenario:'В классе несколько учеников смеются над внешними изменениями одноклассника. Как бы вы объяснили им, почему такое поведение недопустимо? Напишите 3–4 предложения.',
+        minKeywords:['уваж','норма','индивид','взрослен','недопуст','по-разному'],
+        explain:'В ответе нужна мысль об уважении, индивидуальном темпе развития и естественности взросления.'
+      },
+      {
+        id:'c3', type:'match', points:2,
+        title:'Кейс 3. Логическая связка',
+        pairs:[
+          ['Вторичные половые признаки',['Готовность отвечать за поступки','Внешние признаки, появляющиеся в подростковом возрасте','Физиологическое взросление тела'],'Внешние признаки, появляющиеся в подростковом возрасте'],
+          ['Социальная зрелость',['Период взросления организма','Готовность отвечать за свои поступки','Изменение роста и голоса'],'Готовность отвечать за свои поступки']
+        ],
+        explain:'Это ключевые определения темы.'
+      },
+      {
+        id:'c4', type:'textarea', points:2,
+        title:'Кейс 4. Биологическая и социальная зрелость в одной ситуации',
+        scenario:'Подросток хорошо развит физически, но часто перекладывает вину на других и не умеет держать обещания. Напишите 2–4 предложения: какой вид зрелости выражен сильнее и какой ещё необходимо развивать?',
+        minKeywords:['биолог','социаль','ответ','развив','повед'],
+        explain:'Нужно отметить выраженную биологическую зрелость и необходимость социальной зрелости.'
+      },
+      {
+        id:'c5', type:'multiText', points:2,
+        title:'Кейс 5. Сформулируйте выводы',
+        scenario:'Коротко завершите две фразы.',
+        prompts:[
+          {label:'1. Половое созревание — это...', answerKeywords:['период','взрослен','организм']},
+          {label:'2. Социальная зрелость проявляется в...', answerKeywords:['ответ','поступ','решен','уваж','контрол']}
+        ],
+        explain:'В первом ответе важен смысл периода взросления организма, во втором — ответственность и поведение.'
+      }
+    ]
+  }
+};
+
+let selectedLevel = null;
+let timeLeft = 600;
+let timer = null;
+let started = false;
+
+const levelsEl = document.getElementById('levels');
+levelsEl.querySelectorAll('.level').forEach(el=>{
+  el.addEventListener('click',()=>{
+    levelsEl.querySelectorAll('.level').forEach(x=>x.classList.remove('active'));
+    el.classList.add('active');
+    selectedLevel = el.dataset.level;
+  });
+});
+
+function formatTime(sec){
+  const m = Math.floor(sec/60).toString().padStart(2,'0');
+  const s = (sec%60).toString().padStart(2,'0');
+  return `${m}:${s}`;
+}
+function renderTimer(){
+  document.getElementById('topTimer').textContent = formatTime(timeLeft);
+  document.getElementById('runTimer').textContent = formatTime(timeLeft);
+}
+renderTimer();
+
+function startTimer(){
+  clearInterval(timer);
+  timer = setInterval(()=>{
+    timeLeft--;
+    if(timeLeft < 0){
+      clearInterval(timer);
+      timeLeft = 0;
+      renderTimer();
+      alert('Время вышло. Тренажёр будет проверен автоматически.');
+      checkAnswers();
+      return;
+    }
+    renderTimer();
+  },1000);
+}
+
+function makeTaskHTML(task, idx){
+  let inner = '';
+  if(task.type === 'single'){
+    inner = `<div class="optionGrid">${task.options.map((o,i)=>`<button type="button" class="option" data-choice="${i}">${o}</button>`).join('')}</div>`;
+  }
+  if(task.type === 'match'){
+    inner = `<div class="dropBank">${task.pairs.map((pair,pi)=>`
+      <div class="dropRow"><div><b>${pair[0]}</b></div>
+      <select data-pair="${pi}">
+        <option value="">Выберите ответ</option>
+        ${pair[1].map(opt=>`<option value="${opt}">${opt}</option>`).join('')}
+      </select></div>`).join('')}</div>`;
+  }
+  if(task.type === 'textarea'){
+    inner = `<textarea placeholder="Введите ответ..."></textarea>`;
+  }
+  if(task.type === 'multiText'){
+    inner = task.prompts.map((p,i)=>`<div style="margin-top:${i?12:0}px"><label>${p.label}</label><textarea data-prompt="${i}" placeholder="Введите ответ..."></textarea></div>`).join('');
+  }
+  return `
+    <article class="task" data-taskid="${task.id}" data-type="${task.type}" data-points="${task.points}">
+      <div class="taskTitle">
+        <h4>${idx+1}. ${task.title}</h4>
+        <div class="pts">${task.points} балл${task.points>1?'а':''}</div>
+      </div>
+      ${task.scenario?`<div class="scenario">${task.scenario}</div>`:''}
+      ${inner}
+      <div class="footerNote hidden taskFeedback"></div>
+    </article>`;
+}
+
+function renderTasks(level){
+  const box = document.getElementById('tasks');
+  box.innerHTML = levelData[level].tasks.map(makeTaskHTML).join('');
+  box.querySelectorAll('.task[data-type="single"]').forEach(taskEl=>{
+    taskEl.querySelectorAll('.option').forEach(opt=>{
+      opt.addEventListener('click',()=>{
+        taskEl.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));
+        opt.classList.add('selected');
+        updateProgress();
+      });
+    });
+  });
+  box.querySelectorAll('textarea, select').forEach(el=>el.addEventListener('input', updateProgress));
+}
+
+function updateProgress(){
+  const tasks = [...document.querySelectorAll('.task')];
+  let done = 0;
+  tasks.forEach(t=>{
+    const type = t.dataset.type;
+    if(type === 'single' && t.querySelector('.option.selected')) done++;
+    if(type === 'match'){
+      const arr=[...t.querySelectorAll('select')];
+      if(arr.length && arr.every(s=>s.value)) done++;
+    }
+    if(type === 'textarea' && t.querySelector('textarea').value.trim().length>5) done++;
+    if(type === 'multiText'){
+      const arr=[...t.querySelectorAll('textarea')];
+      if(arr.length && arr.every(a=>a.value.trim().length>3)) done++;
+    }
+  });
+  const percent = tasks.length ? (done/tasks.length)*100 : 0;
+  document.getElementById('progress').style.width = percent + '%';
+}
+
+function containsKeywords(text, keywords, need=1){
+  const lower = text.toLowerCase();
+  let hit = 0;
+  keywords.forEach(k=>{ if(lower.includes(k)) hit++; });
+  return hit >= need;
+}
+
+function scoreTask(task, taskEl){
+  let score = 0;
+  if(task.type === 'single'){
+    const selected = taskEl.querySelector('.option.selected');
+    const chosen = selected ? Number(selected.dataset.choice) : -1;
+    score = chosen === task.answer ? task.points : 0;
+  }
+  if(task.type === 'match'){
+    const selects = [...taskEl.querySelectorAll('select')];
+    let good = 0;
+    selects.forEach((s,i)=>{ if(s.value === task.pairs[i][2]) good++; });
+    score = good === task.pairs.length ? task.points : (good>0 ? 1 : 0);
+    if(task.points===2 && task.pairs.length===2) score = good;
+    if(score > task.points) score = task.points;
+  }
+  if(task.type === 'textarea'){
+    const text = taskEl.querySelector('textarea').value.trim();
+    if(text.length > 15){
+      const minNeed = task.minKeywords.length >= 5 ? 2 : 1;
+      score = containsKeywords(text, task.minKeywords, minNeed) ? task.points : 1;
+    }
+  }
+  if(task.type === 'multiText'){
+    const areas = [...taskEl.querySelectorAll('textarea')];
+    let good = 0;
+    areas.forEach((a,i)=>{
+      const p = task.prompts[i];
+      if(containsKeywords(a.value.trim(), p.answerKeywords, 1)) good++;
+    });
+    score = good === task.prompts.length ? task.points : (good>0 ? 1 : 0);
+  }
+  const fb = taskEl.querySelector('.taskFeedback');
+  fb.classList.remove('hidden');
+  fb.innerHTML = score === task.points
+    ? `<span class="good">Верно.</span> ${task.explain}`
+    : score > 0
+      ? `<span class="warn">Частично верно.</span> ${task.explain}`
+      : `<span class="bad">Нужно доработать.</span> ${task.explain}`;
+  return score;
+}
+
+function checkAnswers(){
+  if(!selectedLevel) return;
+  clearInterval(timer);
+  const data = levelData[selectedLevel];
+  let total = 0;
+  data.tasks.forEach(task=>{
+    const taskEl = document.querySelector(`.task[data-taskid="${task.id}"]`);
+    total += scoreTask(task, taskEl);
+  });
+  if(total > 10) total = 10;
+  showResult(total);
+}
+
+function showResult(total){
+  const result = document.getElementById('result');
+  result.classList.remove('hidden');
+  document.getElementById('scoreValue').textContent = `${total}/10`;
+  const deg = Math.round((total/10)*360);
+  document.getElementById('scoreCircle').style.setProperty('--deg', deg + 'deg');
+  const fio = document.getElementById('fio').value.trim() || 'Ученик';
+  let levelText = selectedLevel;
+  const feedback = document.getElementById('feedback');
+  const gradeText = total >= 9 ? 'Отличный результат.' : total >= 7 ? 'Хороший результат.' : total >= 5 ? 'Базовый результат.' : 'Тренировку стоит повторить.';
+  feedback.innerHTML = `
+    <h3 style="margin:0">Результат ученика: ${fio}</h3>
+    <div>Выбранный уровень: <b>${levelText}</b></div>
+    <div>${gradeText}</div>
+    <div>Рекомендация: повторите различия между <b>биологической</b> и <b>социальной</b> зрелостью и ещё раз посмотрите примеры <b>вторичных половых признаков</b>.</div>
+    <div class="footerNote">Для сохранения результата нажмите кнопку <b>«Печать / PDF»</b>.</div>
+  `;
+  result.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+document.getElementById('startBtn').addEventListener('click', ()=>{
+  const fio = document.getElementById('fio').value.trim();
+  if(!fio){ alert('Сначала введите ФИО ученика.'); return; }
+  if(!selectedLevel){ alert('Выберите уровень сложности.'); return; }
+  document.getElementById('showName').textContent = fio;
+  document.getElementById('showLevel').textContent = selectedLevel;
+  document.getElementById('trainer').classList.remove('hidden');
+  renderTasks(selectedLevel);
+  updateProgress();
+  if(!started){ timeLeft = 600; started = true; }
+  renderTimer();
+  startTimer();
+  document.getElementById('trainer').scrollIntoView({behavior:'smooth'});
+});
+
+document.getElementById('demoBtn').addEventListener('click', ()=>{
+  if(!selectedLevel) selectedLevel = 'A';
+  levelsEl.querySelectorAll('.level').forEach(x=>x.classList.toggle('active', x.dataset.level===selectedLevel));
+  document.getElementById('showName').textContent = document.getElementById('fio').value.trim() || 'Демо-режим';
+  document.getElementById('showLevel').textContent = selectedLevel;
+  document.getElementById('trainer').classList.remove('hidden');
+  renderTasks(selectedLevel);
+  updateProgress();
+  document.getElementById('trainer').scrollIntoView({behavior:'smooth'});
+});
+
+document.getElementById('checkBtn').addEventListener('click', checkAnswers);
+document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+document.getElementById('resetBtn').addEventListener('click', ()=>location.reload());
+</script>
+</body>
+</html>
